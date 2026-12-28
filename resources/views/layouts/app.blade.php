@@ -38,6 +38,7 @@
     <script>
         tailwind.config = { darkMode: 'class' };
     </script>
+    @vite('resources/js/app.js')
 
     <style>
         @keyframes uqToastIn {
@@ -452,12 +453,11 @@
         ];
         $adminErEscalationCount = count($adminErFlaggedBps) + $adminErFlaggedRecords->count();
     @endphp
-
-    <!-- Shared Responsive Navbar (concise labels stay comfortably inside max-w-7xl with zero overlap) -->
+    <!-- Shared Responsive Navbar (tighter spacing on patient view so About Us never overlaps SOS) -->
     <header class="sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-slate-200 transition-colors duration-200">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between {{ $isAdmin ? 'gap-3' : 'gap-2' }}">
             <!-- Left: Brand + Primary Nav -->
-            <div class="flex items-center gap-3 xl:gap-5 min-w-0">
+            <div class="flex items-center {{ $isAdmin ? 'gap-3 xl:gap-5' : 'gap-2.5 xl:gap-3' }} min-w-0">
                 <a href="{{ route('dashboard') }}" class="flex items-center gap-2 shrink-0">
                     <div class="w-9 h-9 rounded-xl p-1 border border-slate-200/90 shadow-sm flex items-center justify-center shrink-0"
                          style="background-color: #ffffff;">
@@ -469,25 +469,25 @@
                     </div>
                 </a>
 
-<nav class="hidden lg:flex items-center gap-0.5">
+                <nav class="hidden lg:flex items-center gap-0.5">
                     <a href="{{ route('dashboard') }}"
-                        class="px-2 py-2 rounded-xl text-[13px] font-semibold whitespace-nowrap transition {{ request()->routeIs('dashboard') ? $activeDesktop : $inactiveDesktop }}">
+                        class="{{ $isAdmin ? 'px-2 py-2 text-[13px]' : 'px-1.5 py-1.5 text-[12.5px]' }} rounded-xl font-semibold whitespace-nowrap transition {{ request()->routeIs('dashboard') ? $activeDesktop : $inactiveDesktop }}">
                         Home
                     </a>
                     <a href="{{ route('appointments.index') }}"
-                        class="px-2 py-2 rounded-xl text-[13px] font-semibold whitespace-nowrap transition {{ request()->routeIs('appointments.*') ? $activeDesktop : $inactiveDesktop }}">
+                        class="{{ $isAdmin ? 'px-2 py-2 text-[13px]' : 'px-1.5 py-1.5 text-[12.5px]' }} rounded-xl font-semibold whitespace-nowrap transition {{ request()->routeIs('appointments.*') ? $activeDesktop : $inactiveDesktop }}">
                         {{ $isAdmin ? 'Bookings' : 'Visits' }}
                     </a>
                     <a href="{{ route('vitals.index') }}"
-                        class="px-2 py-2 rounded-xl text-[13px] font-semibold whitespace-nowrap transition {{ request()->routeIs('vitals.*') ? $activeDesktop : $inactiveDesktop }}">
+                        class="{{ $isAdmin ? 'px-2 py-2 text-[13px]' : 'px-1.5 py-1.5 text-[12.5px]' }} rounded-xl font-semibold whitespace-nowrap transition {{ request()->routeIs('vitals.*') ? $activeDesktop : $inactiveDesktop }}">
                         {{ $isAdmin ? 'Monitoring' : 'Vitals' }}
                     </a>
                     <a href="{{ route('records.index') }}"
-                        class="px-2 py-2 rounded-xl text-[13px] font-semibold whitespace-nowrap transition {{ request()->routeIs('records.*') ? $activeDesktop : $inactiveDesktop }}">
+                        class="{{ $isAdmin ? 'px-2 py-2 text-[13px]' : 'px-1.5 py-1.5 text-[12.5px]' }} rounded-xl font-semibold whitespace-nowrap transition {{ request()->routeIs('records.*') ? $activeDesktop : $inactiveDesktop }}">
                         Records
                     </a>
                     <a href="{{ route('pharmacy.index') }}"
-                        class="px-2 py-2 rounded-xl text-[13px] font-semibold whitespace-nowrap transition inline-flex items-center gap-1 {{ request()->routeIs('pharmacy.*') ? $activeDesktop : $inactiveDesktop }}">
+                        class="{{ $isAdmin ? 'px-2 py-2 text-[13px]' : 'px-1.5 py-1.5 text-[12.5px]' }} rounded-xl font-semibold whitespace-nowrap transition inline-flex items-center gap-1 {{ request()->routeIs('pharmacy.*') ? $activeDesktop : $inactiveDesktop }}">
                         <span>Pharmacy</span>
                         @if ($navCartCount > 0)
                             <span class="px-1.5 py-0.5 rounded-full text-[10px] font-bold bg-teal-700 text-white leading-none">{{ $navCartCount }}</span>
@@ -495,19 +495,21 @@
                     </a>
                     @if (!$isAdmin)
                         <a href="{{ route('rewards.index') }}"
-                            class="px-2 py-2 rounded-xl text-[13px] font-semibold whitespace-nowrap transition {{ request()->routeIs('rewards.*', 'avatar.*') ? $activeDesktop : $inactiveDesktop }}">
+                            class="px-1.5 py-1.5 rounded-xl text-[12.5px] font-semibold whitespace-nowrap transition {{ request()->routeIs('rewards.*', 'avatar.*') ? $activeDesktop : $inactiveDesktop }}">
                             Rewards
                         </a>
+                        @include('partials.about_mega_menu')
+                    @else
+                        <a href="{{ route('about') }}"
+                            class="px-2 py-2 rounded-xl text-[13px] font-semibold whitespace-nowrap transition {{ request()->routeIs('about') ? $activeDesktop : $inactiveDesktop }}">
+                            About
+                        </a>
                     @endif
-                    <a href="{{ route('about') }}"
-                        class="px-2 py-2 rounded-xl text-[13px] font-semibold whitespace-nowrap transition {{ request()->routeIs('about') ? $activeDesktop : $inactiveDesktop }}">
-                        About
-                    </a>
                 </nav>
             </div>
 
             <!-- Right Desktop Controls -->
-            <div class="hidden lg:flex items-center gap-1.5 xl:gap-2 shrink-0">
+            <div class="hidden lg:flex items-center {{ $isAdmin ? 'gap-1.5 xl:gap-2' : 'gap-1 xl:gap-1.5' }} shrink-0">
                 @if ($isAdmin)
                     <!-- Admin Emergency Response Desk Button -->
                     <button type="button" data-sos-open aria-label="Open Clinic Emergency Response Desk" title="Clinic ER Desk & Patient Safety Console"
@@ -526,7 +528,7 @@
                 @else
                     <!-- Patient Personal Emergency SOS Button -->
                     <button type="button" data-sos-open aria-label="Open Emergency SOS" title="Emergency SOS (999 & Medical ID)"
-                        class="uq-sos-pulse px-2.5 xl:px-3 py-2 rounded-xl text-xs font-extrabold tracking-wide bg-rose-600 hover:bg-rose-700 text-white transition whitespace-nowrap inline-flex items-center gap-1 shadow-sm">
+                        class="uq-sos-pulse px-2.5 py-1.5 rounded-xl text-xs font-extrabold tracking-wide bg-rose-600 hover:bg-rose-700 text-white transition whitespace-nowrap inline-flex items-center gap-1 shadow-sm">
                         <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v4m0 4h.01M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/>
                         </svg>
@@ -548,7 +550,7 @@
 
                 @if (!$isAdmin)
                     <a href="{{ route('rewards.index') }}" title="Open Wellness Rewards"
-                        class="hidden xl:inline-flex bg-amber-100 hover:bg-amber-200 text-amber-800 text-xs font-bold px-2.5 py-1.5 rounded-full whitespace-nowrap transition">
+                        class="hidden xl:inline-flex bg-amber-100 hover:bg-amber-200 text-amber-800 text-[11px] font-bold px-2 py-1 rounded-full whitespace-nowrap transition">
                         {{ number_format($navPoints) }} pts
                     </a>
                 @else
@@ -559,7 +561,7 @@
 
                 <!-- PWA Install Button (Auto-shown only when browser supports install prompt) -->
                 <button type="button" data-pwa-install-btn aria-label="Install Uniqare App" title="Install Uniqare App"
-                    class="hidden p-2 rounded-xl border border-teal-200 bg-teal-50 text-teal-800 hover:bg-teal-100 transition shrink-0">
+                    class="hidden {{ $isAdmin ? 'p-2' : 'p-1.5' }} rounded-xl border border-teal-200 bg-teal-50 text-teal-800 hover:bg-teal-100 transition shrink-0">
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5m0 0l5-5m-5 5V4"/>
                     </svg>
@@ -567,7 +569,7 @@
 
                 <!-- Dark Mode Toggle (Desktop) -->
                 <button type="button" data-theme-toggle aria-label="Toggle dark mode" aria-pressed="false" title="Switch to dark mode"
-                    class="p-2 rounded-xl border border-slate-200 text-slate-600 hover:text-slate-900 hover:bg-slate-100 transition shrink-0">
+                    class="{{ $isAdmin ? 'p-2' : 'p-1.5' }} rounded-xl border border-slate-200 text-slate-600 hover:text-slate-900 hover:bg-slate-100 transition shrink-0">
                     <svg class="w-4 h-4 dark:hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M21 12.79A9 9 0 1111.21 3a7 7 0 009.79 9.79z"/>
                     </svg>
@@ -579,7 +581,7 @@
 
                 <!-- Festive Song Mute/Unmute (Desktop) -->
                 <button type="button" data-festive-audio-toggle aria-label="Mute festive music" aria-pressed="false" title="Mute festive music"
-                    class="p-2 rounded-xl border border-teal-200 bg-teal-50 text-teal-700 hover:bg-teal-100 transition shrink-0">
+                    class="{{ $isAdmin ? 'p-2' : 'p-1.5' }} rounded-xl border border-teal-200 bg-teal-50 text-teal-700 hover:bg-teal-100 transition shrink-0">
                     <svg data-audio-icon-on class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M11 5L6 9H2v6h4l5 4V5z"/>
                         <path stroke-linecap="round" stroke-linejoin="round" d="M15.54 8.46a5 5 0 010 7.07"/>
@@ -593,7 +595,7 @@
 
                 <!-- Festive / Default Theme Switch (Desktop) -->
                 <button type="button" data-festive-theme-toggle aria-label="Switch to default theme" aria-pressed="true" title="Festive theme active — click for default theme"
-                    class="p-2 rounded-xl border border-amber-200 bg-amber-50 text-amber-700 hover:bg-amber-100 transition shrink-0">
+                    class="{{ $isAdmin ? 'p-2' : 'p-1.5' }} rounded-xl border border-amber-200 bg-amber-50 text-amber-700 hover:bg-amber-100 transition shrink-0">
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9L12 3z"/>
                         <path stroke-linecap="round" stroke-linejoin="round" d="M19 16l.7 1.8L21.5 18.5l-1.8.7L19 21l-.7-1.8-1.8-.7 1.8-.7L19 16z"/>
@@ -603,7 +605,7 @@
                 <!-- Live Notification Bell -->
                 <div class="relative shrink-0" id="notif-container">
                     <button type="button" id="notif-btn" aria-label="Notifications" aria-expanded="false"
-                        class="relative p-2 rounded-xl border border-slate-200 text-slate-600 hover:text-slate-900 hover:bg-slate-100 transition">
+                        class="relative {{ $isAdmin ? 'p-2' : 'p-1.5' }} rounded-xl border border-slate-200 text-slate-600 hover:text-slate-900 hover:bg-slate-100 transition">
                         <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"/>
                         </svg>
@@ -643,7 +645,7 @@
                 </div>
 
                 <!-- User Pill -->
-                <div class="flex items-center gap-1.5 pl-2 border-l border-slate-200 shrink-0">
+                <div class="flex items-center gap-1.5 {{ $isAdmin ? 'pl-2' : 'pl-1.5' }} border-l border-slate-200 shrink-0">
                     <a href="{{ route('profile.edit') }}"
                         class="w-8 h-8 rounded-full {{ $isAdmin ? 'bg-slate-200 text-slate-800 hover:ring-slate-400' : 'bg-teal-100 text-teal-800 hover:ring-teal-500 overflow-hidden' }} text-xs font-bold flex items-center justify-center shrink-0 hover:ring-2 hover:ring-offset-1 dark:hover:ring-offset-slate-900 transition"
                         title="{{ $navUser->full_name }} — {{ $isAdmin ? 'Account Settings' : 'Profile, Avatar & Medical ID' }}">
@@ -653,9 +655,9 @@
                             {{ $navInitials }}
                         @endif
                     </a>
-                    <form method="POST" action="{{ route('logout') }}" data-confirm="Are you sure you want to log out of Uniqare?" data-confirm-title="Log Out" data-confirm-btn="Log Out" data-confirm-tone="rose">
+                    <form method="POST" action="{{ route('logout') }}" data-turbo="false" data-confirm="Are you sure you want to log out of Uniqare?" data-confirm-title="Log Out" data-confirm-btn="Log Out" data-confirm-tone="rose">
                         @csrf
-                        <button type="submit" class="text-xs font-semibold text-rose-600 hover:text-rose-700 hover:underline px-1 whitespace-nowrap">
+                        <button type="submit" class="text-xs font-semibold text-rose-600 hover:text-rose-700 hover:underline {{ $isAdmin ? 'px-1' : 'px-0.5' }} whitespace-nowrap">
                             Log Out
                         </button>
                     </form>
@@ -814,7 +816,7 @@
                         • <strong class="text-slate-500">Admin</strong>
                     @endif
                 </span>
-                <form method="POST" action="{{ route('logout') }}" data-confirm="Are you sure you want to log out of Uniqare?" data-confirm-title="Log Out" data-confirm-btn="Log Out" data-confirm-tone="rose">
+                <form method="POST" action="{{ route('logout') }}" data-turbo="false" data-confirm="Are you sure you want to log out of Uniqare?" data-confirm-title="Log Out" data-confirm-btn="Log Out" data-confirm-tone="rose">
                     @csrf
                     <button type="submit" class="text-sm font-semibold text-rose-600">Log Out</button>
                 </form>
@@ -859,7 +861,6 @@
             </div>
         </div>
     </footer>
-
     @if ($isAdmin)
         <!-- ADMIN: Clinic Emergency Response Desk Modal -->
         <div id="uq-sos-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="uq-er-title">
@@ -1270,6 +1271,12 @@
         };
 
         (function () {
+            function bindOnce(el, key, event, handler) {
+                if (!el || el.dataset[key] === '1') return;
+                el.dataset[key] = '1';
+                el.addEventListener(event, handler);
+            }
+
             async function copyText(text, okMsg) {
                 try {
                     await navigator.clipboard.writeText(text);
@@ -1285,6 +1292,19 @@
                 }
             }
 
+            function resetSubmittingForms() {
+                document.querySelectorAll('form[data-submitting="true"]').forEach((form) => {
+                    delete form.dataset.submitting;
+                    delete form.dataset.confirmed;
+                });
+                document.querySelectorAll('button[data-orig-html]').forEach((btn) => {
+                    btn.innerHTML = btn.dataset.origHtml;
+                    delete btn.dataset.origHtml;
+                    btn.disabled = false;
+                    btn.classList.remove('opacity-75', 'cursor-wait');
+                });
+            }
+
             // 0. Dark Mode Toggle & Live Broadcast
             const themeButtons = document.querySelectorAll('[data-theme-toggle]');
             function syncThemeUI() {
@@ -1294,22 +1314,15 @@
                     btn.setAttribute('title', isDark ? 'Switch to light mode' : 'Switch to dark mode');
                 });
             }
+            window.__uqSyncThemeUI = syncThemeUI;
             themeButtons.forEach((btn) => {
-                btn.addEventListener('click', () => {
+                bindOnce(btn, 'uqThemeBound', 'click', () => {
                     const isDark = document.documentElement.classList.toggle('dark');
                     try { localStorage.setItem('uq-theme', isDark ? 'dark' : 'light'); } catch (e) {}
                     syncThemeUI();
                     window.dispatchEvent(new CustomEvent('uq-theme-change', { detail: { dark: isDark } }));
                 });
             });
-            if (window.matchMedia) {
-                window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', (e) => {
-                    try { if (localStorage.getItem('uq-theme')) return; } catch (err) {}
-                    document.documentElement.classList.toggle('dark', e.matches);
-                    syncThemeUI();
-                    window.dispatchEvent(new CustomEvent('uq-theme-change', { detail: { dark: e.matches } }));
-                });
-            }
             syncThemeUI();
 
             // 0A. Festive Theme & Audio Preferences (persisted across ALL tabs)
@@ -1400,6 +1413,9 @@
                     if (offIcon) offIcon.classList.toggle('hidden', !muted);
                 });
             }
+            window.__uqSyncFestiveUI = syncFestiveUI;
+            window.__uqGetFestiveTheme = getFestiveTheme;
+            window.__uqIsFestiveMuted = isFestiveMuted;
 
             window.uqFestivePrefs = {
                 getTheme: getFestiveTheme,
@@ -1441,39 +1457,29 @@
             };
 
             festiveThemeBtns.forEach((btn) => {
-                btn.addEventListener('click', () => {
+                bindOnce(btn, 'uqFestiveThemeBound', 'click', () => {
                     window.uqFestivePrefs.setTheme(getFestiveTheme() === 'festive' ? 'default' : 'festive', true);
                 });
             });
 
             festiveAudioBtns.forEach((btn) => {
-                btn.addEventListener('click', () => {
+                bindOnce(btn, 'uqFestiveAudioBound', 'click', () => {
                     window.uqFestivePrefs.setMuted(!isFestiveMuted(), true);
                 });
-            });
-
-            // Sync theme & mute across open tabs automatically
-            window.addEventListener('storage', (e) => {
-                if (e.key === FESTIVE_THEME_KEY || e.key === null) {
-                    syncFestiveUI();
-                    window.dispatchEvent(new CustomEvent('uq-festive-theme-change', { detail: { theme: getFestiveTheme() } }));
-                }
-                if (e.key === FESTIVE_MUTE_KEY || e.key === null) {
-                    syncFestiveUI();
-                    window.dispatchEvent(new CustomEvent('uq-festive-mute-change', { detail: { muted: isFestiveMuted() } }));
-                }
             });
 
             syncFestiveUI();
 
             // 0B. PWA Service Worker + Install Prompt
-            if ('serviceWorker' in navigator) {
-                window.addEventListener('load', () => {
+            if ('serviceWorker' in navigator && !window.__uqSwRegistered) {
+                window.__uqSwRegistered = true;
+                const registerSw = () => {
                     navigator.serviceWorker.register('{{ asset('sw.js') }}').catch(() => {});
-                });
+                };
+                if (document.readyState === 'complete') registerSw();
+                else window.addEventListener('load', registerSw, { once: true });
             }
 
-            let deferredInstallPrompt = null;
             const installButtons = document.querySelectorAll('[data-pwa-install-btn]');
             const statusBadges = document.querySelectorAll('[data-pwa-status]');
             const installHints = document.querySelectorAll('[data-pwa-install-hint]');
@@ -1492,7 +1498,7 @@
                     installHints.forEach((el) => el.textContent = 'Uniqare is installed and running in app mode.');
                     return;
                 }
-                if (deferredInstallPrompt) {
+                if (window.__uqDeferredInstallPrompt) {
                     installButtons.forEach((b) => b.classList.remove('hidden'));
                     statusBadges.forEach((el) => {
                         el.textContent = 'Ready to Install';
@@ -1500,36 +1506,25 @@
                     });
                 }
             }
+            window.__uqSyncPwaUI = syncPwaUI;
 
             window.uniqareTriggerInstall = async function () {
-                if (!deferredInstallPrompt) {
+                const promptEvent = window.__uqDeferredInstallPrompt;
+                if (!promptEvent) {
                     window.uniqareToast('Use your browser address-bar Install icon or menu (Add to Home Screen).', 'info', 6000);
                     return;
                 }
-                deferredInstallPrompt.prompt();
+                promptEvent.prompt();
                 try {
-                    const { outcome } = await deferredInstallPrompt.userChoice;
+                    const { outcome } = await promptEvent.userChoice;
                     if (outcome === 'accepted') {
-                        deferredInstallPrompt = null;
-                        installButtons.forEach((b) => b.classList.add('hidden'));
+                        window.__uqDeferredInstallPrompt = null;
+                        document.querySelectorAll('[data-pwa-install-btn]').forEach((b) => b.classList.add('hidden'));
                     }
                 } catch (err) {}
             };
 
-            installButtons.forEach((btn) => btn.addEventListener('click', window.uniqareTriggerInstall));
-
-            window.addEventListener('beforeinstallprompt', (e) => {
-                e.preventDefault();
-                deferredInstallPrompt = e;
-                syncPwaUI();
-            });
-
-            window.addEventListener('appinstalled', () => {
-                deferredInstallPrompt = null;
-                syncPwaUI();
-                window.uniqareToast('Uniqare installed! Launch it anytime from your desktop or home screen.', 'success', 6000);
-            });
-
+            installButtons.forEach((btn) => bindOnce(btn, 'uqPwaInstallBound', 'click', window.uniqareTriggerInstall));
             syncPwaUI();
 
             // 0C. Shared Emergency Modal Controls (Admin ER Desk OR Patient SOS)
@@ -1540,6 +1535,8 @@
             function closeSosModal() {
                 if (sosModal) sosModal.classList.add('hidden');
             }
+            window.__uqCloseSos = closeSosModal;
+            window.__uqIsSosOpen = () => Boolean(sosModal && !sosModal.classList.contains('hidden'));
 
             @if ($isAdmin)
                 window.openSosModal = function () {
@@ -1552,18 +1549,16 @@
                 };
 
                 const erSearch = document.getElementById('uq-er-search');
-                if (erSearch) {
-                    erSearch.addEventListener('input', () => {
-                        const q = erSearch.value.trim().toLowerCase();
-                        document.querySelectorAll('[data-er-patient]').forEach((card) => {
-                            const hay = card.dataset.erPatient || '';
-                            card.classList.toggle('hidden', q !== '' && !hay.includes(q));
-                        });
+                bindOnce(erSearch, 'uqErSearchBound', 'input', () => {
+                    const q = erSearch.value.trim().toLowerCase();
+                    document.querySelectorAll('[data-er-patient]').forEach((card) => {
+                        const hay = card.dataset.erPatient || '';
+                        card.classList.toggle('hidden', q !== '' && !hay.includes(q));
                     });
-                }
+                });
 
                 document.querySelectorAll('[data-er-copy]').forEach((btn) => {
-                    btn.addEventListener('click', () => {
+                    bindOnce(btn, 'uqErCopyBound', 'click', () => {
                         copyText(btn.dataset.erCopy || '', 'Patient dispatch brief copied to clipboard.');
                     });
                 });
@@ -1619,73 +1614,55 @@
 
                 if (sosNativeShare && navigator.share) {
                     sosNativeShare.classList.remove('hidden');
-                    sosNativeShare.addEventListener('click', () => {
+                    bindOnce(sosNativeShare, 'uqSosShareBound', 'click', () => {
                         navigator.share({ title: 'Emergency SOS — Uniqare', text: buildSosMessage() }).catch(() => {});
                     });
                 }
 
-                if (sosGpsBtn) {
-                    sosGpsBtn.addEventListener('click', () => {
-                        if (!navigator.geolocation) {
-                            sosGpsStatus.textContent = 'Geolocation is not supported by this browser.';
-                            return;
-                        }
-                        sosGpsBtn.disabled = true;
-                        sosGpsBtn.textContent = 'Locating...';
-                        sosGpsStatus.textContent = 'Requesting GPS coordinates...';
+                bindOnce(sosGpsBtn, 'uqSosGpsBound', 'click', () => {
+                    if (!navigator.geolocation) {
+                        sosGpsStatus.textContent = 'Geolocation is not supported by this browser.';
+                        return;
+                    }
+                    sosGpsBtn.disabled = true;
+                    sosGpsBtn.textContent = 'Locating...';
+                    sosGpsStatus.textContent = 'Requesting GPS coordinates...';
 
-                        navigator.geolocation.getCurrentPosition(
-                            (pos) => {
-                                const lat = pos.coords.latitude.toFixed(6);
-                                const lng = pos.coords.longitude.toFixed(6);
-                                const acc = Math.round(pos.coords.accuracy);
-                                sosProfile.mapUrl = `https://www.google.com/maps?q=${lat},${lng}`;
-                                sosGpsStatus.innerHTML = `<strong class="text-emerald-700">Location locked:</strong> ${lat}, ${lng} (&plusmn;${acc}m). Attached to WhatsApp, SMS &amp; Copy Message.`;
-                                sosMapPin.href = sosProfile.mapUrl;
-                                sosNearby.href = `https://www.google.com/maps/search/hospital+emergency/@${lat},${lng},13z`;
-                                sosGpsLinks.classList.remove('hidden');
-                                refreshSosLinks();
-                                sosGpsBtn.disabled = false;
-                                sosGpsBtn.textContent = 'Refresh GPS';
-                            },
-                            () => {
-                                sosGpsStatus.textContent = 'Location permission denied or unavailable. You can still call 999 or share your Medical ID below.';
-                                sosGpsBtn.disabled = false;
-                                sosGpsBtn.textContent = 'Try Again';
-                            },
-                            { enableHighAccuracy: true, timeout: 10000, maximumAge: 30000 }
-                        );
-                    });
-                }
+                    navigator.geolocation.getCurrentPosition(
+                        (pos) => {
+                            const lat = pos.coords.latitude.toFixed(6);
+                            const lng = pos.coords.longitude.toFixed(6);
+                            const acc = Math.round(pos.coords.accuracy);
+                            sosProfile.mapUrl = `https://www.google.com/maps?q=${lat},${lng}`;
+                            sosGpsStatus.innerHTML = `<strong class="text-emerald-700">Location locked:</strong> ${lat}, ${lng} (&plusmn;${acc}m). Attached to WhatsApp, SMS &amp; Copy Message.`;
+                            sosMapPin.href = sosProfile.mapUrl;
+                            sosNearby.href = `https://www.google.com/maps/search/hospital+emergency/@${lat},${lng},13z`;
+                            sosGpsLinks.classList.remove('hidden');
+                            refreshSosLinks();
+                            sosGpsBtn.disabled = false;
+                            sosGpsBtn.textContent = 'Refresh GPS';
+                        },
+                        () => {
+                            sosGpsStatus.textContent = 'Location permission denied or unavailable. You can still call 999 or share your Medical ID below.';
+                            sosGpsBtn.disabled = false;
+                            sosGpsBtn.textContent = 'Try Again';
+                        },
+                        { enableHighAccuracy: true, timeout: 10000, maximumAge: 30000 }
+                    );
+                });
 
-                if (sosCopy) {
-                    sosCopy.addEventListener('click', () => {
-                        copyText(buildSosMessage(), 'SOS message & Medical ID copied to clipboard.');
-                    });
-                }
+                bindOnce(sosCopy, 'uqSosCopyBound', 'click', () => {
+                    copyText(buildSosMessage(), 'SOS message & Medical ID copied to clipboard.');
+                });
             @endif
 
             document.querySelectorAll('[data-sos-open]').forEach((btn) => {
-                btn.addEventListener('click', window.openSosModal);
+                bindOnce(btn, 'uqSosOpenBound', 'click', window.openSosModal);
             });
-            if (sosClose) sosClose.addEventListener('click', closeSosModal);
-            if (sosBackdrop) sosBackdrop.addEventListener('click', closeSosModal);
+            bindOnce(sosClose, 'uqSosCloseBound', 'click', closeSosModal);
+            bindOnce(sosBackdrop, 'uqSosBackdropBound', 'click', closeSosModal);
 
-            // 1. Trigger Laravel flash toasts
-            @if (session('success'))
-                window.uniqareToast(@json(session('success')), 'success', 5000);
-            @endif
-            @if (session('status'))
-                window.uniqareToast(@json(session('status')), 'success', 5000);
-            @endif
-            @if (session('error'))
-                window.uniqareToast(@json(session('error')), 'error', 7000);
-            @endif
-            @if (session('info'))
-                window.uniqareToast(@json(session('info')), 'info', 5000);
-            @endif
-
-            // 2. Notification Bell Dropdown
+            // 1. Notification Bell Dropdown
             const notifBtn = document.getElementById('notif-btn');
             const notifPanel = document.getElementById('notif-panel');
             const notifContainer = document.getElementById('notif-container');
@@ -1694,19 +1671,19 @@
                 if (notifPanel) notifPanel.classList.add('hidden');
                 if (notifBtn) notifBtn.setAttribute('aria-expanded', 'false');
             }
+            window.__uqNotifContainer = notifContainer;
+            window.__uqCloseNotif = closeNotif;
+
             if (notifBtn && notifPanel) {
-                notifBtn.addEventListener('click', (e) => {
+                bindOnce(notifBtn, 'uqNotifBound', 'click', (e) => {
                     e.stopPropagation();
                     const isOpen = !notifPanel.classList.contains('hidden');
                     notifPanel.classList.toggle('hidden', isOpen);
                     notifBtn.setAttribute('aria-expanded', String(!isOpen));
                 });
-                document.addEventListener('click', (e) => {
-                    if (notifContainer && !notifContainer.contains(e.target)) closeNotif();
-                });
             }
 
-            // 3. Custom Confirmation Modal
+            // 2. Custom Confirmation Modal
             const modal = document.getElementById('uq-confirm-modal');
             const backdrop = document.getElementById('uq-confirm-backdrop');
             const titleEl = document.getElementById('uq-confirm-title');
@@ -1728,6 +1705,7 @@
             }
 
             function openModal(form, submitter) {
+                if (!modal) return;
                 pendingForm = form;
                 pendingSubmitter = submitter || null;
                 const msg = form.dataset.confirm || 'Are you sure you want to continue?';
@@ -1736,9 +1714,9 @@
                 const btnText = form.dataset.confirmBtn || inferred.btn;
                 const tone = form.dataset.confirmTone || inferred.tone;
 
-                titleEl.textContent = title;
-                msgEl.textContent = msg;
-                okBtn.textContent = btnText;
+                if (titleEl) titleEl.textContent = title;
+                if (msgEl) msgEl.textContent = msg;
+                if (okBtn) okBtn.textContent = btnText;
 
                 const toneMap = {
                     rose: ['bg-rose-100 text-rose-600', 'bg-rose-600 hover:bg-rose-700'],
@@ -1746,18 +1724,22 @@
                     teal: ['bg-teal-100 text-teal-700', 'bg-teal-700 hover:bg-teal-800'],
                 };
                 const [icCls, btnCls] = toneMap[tone] || toneMap.rose;
-                iconWrap.className = `w-10 h-10 rounded-2xl flex items-center justify-center shrink-0 ${icCls}`;
-                okBtn.className = `px-5 py-2 rounded-xl text-sm font-semibold text-white shadow-sm transition ${btnCls}`;
+                if (iconWrap) iconWrap.className = `w-10 h-10 rounded-2xl flex items-center justify-center shrink-0 ${icCls}`;
+                if (okBtn) okBtn.className = `px-5 py-2 rounded-xl text-sm font-semibold text-white shadow-sm transition ${btnCls}`;
 
                 modal.classList.remove('hidden');
-                okBtn.focus();
+                if (okBtn) okBtn.focus();
             }
 
             function closeModal() {
-                modal.classList.add('hidden');
+                if (modal) modal.classList.add('hidden');
                 pendingForm = null;
                 pendingSubmitter = null;
             }
+
+            window.__uqOpenConfirm = openModal;
+            window.__uqCloseConfirm = closeModal;
+            window.__uqIsConfirmOpen = () => Boolean(modal && !modal.classList.contains('hidden'));
 
             document.querySelectorAll('form[onsubmit]').forEach((form) => {
                 const raw = form.getAttribute('onsubmit') || '';
@@ -1769,9 +1751,9 @@
                 }
             });
 
-            cancelBtn.addEventListener('click', closeModal);
-            backdrop.addEventListener('click', closeModal);
-            okBtn.addEventListener('click', () => {
+            bindOnce(cancelBtn, 'uqConfirmCancelBound', 'click', closeModal);
+            bindOnce(backdrop, 'uqConfirmBackdropBound', 'click', closeModal);
+            bindOnce(okBtn, 'uqConfirmOkBound', 'click', () => {
                 if (!pendingForm) return closeModal();
                 const targetForm = pendingForm;
                 const targetBtn = pendingSubmitter;
@@ -1784,64 +1766,134 @@
                 }
             });
 
-            document.addEventListener('keydown', (e) => {
-                if (e.key === 'Escape') {
-                    if (sosModal && !sosModal.classList.contains('hidden')) closeSosModal();
-                    if (!modal.classList.contains('hidden')) closeModal();
-                    closeNotif();
-                }
-            });
+            // 3. Global Listeners (Bound ONCE so Turbo Drive visits never duplicate them)
+            if (!window.__uqLayoutGlobalsBound) {
+                window.__uqLayoutGlobalsBound = true;
 
-            // 4. Intercept Confirmations + Double-Submit Protection
-            function applyLoadingState(btn) {
-                if (!btn || btn.dataset.origHtml !== undefined) return;
-                btn.dataset.origHtml = btn.innerHTML;
-                const isCompact = btn.offsetWidth < 90;
-                btn.disabled = true;
-                btn.classList.add('opacity-75', 'cursor-wait');
-                btn.innerHTML = isCompact
-                    ? '<svg class="animate-spin h-3.5 w-3.5 mx-auto" viewBox="0 0 24 24" fill="none"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v4a4 4 0 00-4 4H4z"></path></svg>'
-                    : '<span class="inline-flex items-center justify-center gap-1.5"><svg class="animate-spin h-3.5 w-3.5" viewBox="0 0 24 24" fill="none"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v4a4 4 0 00-4 4H4z"></path></svg>Processing...</span>';
+                if (window.matchMedia) {
+                    window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', (e) => {
+                        try { if (localStorage.getItem('uq-theme')) return; } catch (err) {}
+                        document.documentElement.classList.toggle('dark', e.matches);
+                        if (typeof window.__uqSyncThemeUI === 'function') window.__uqSyncThemeUI();
+                        window.dispatchEvent(new CustomEvent('uq-theme-change', { detail: { dark: e.matches } }));
+                    });
+                }
+
+                window.addEventListener('storage', (e) => {
+                    if (e.key === FESTIVE_THEME_KEY || e.key === null) {
+                        if (typeof window.__uqSyncFestiveUI === 'function') window.__uqSyncFestiveUI();
+                        window.dispatchEvent(new CustomEvent('uq-festive-theme-change', {
+                            detail: { theme: window.__uqGetFestiveTheme ? window.__uqGetFestiveTheme() : 'festive' },
+                        }));
+                    }
+                    if (e.key === FESTIVE_MUTE_KEY || e.key === null) {
+                        if (typeof window.__uqSyncFestiveUI === 'function') window.__uqSyncFestiveUI();
+                        window.dispatchEvent(new CustomEvent('uq-festive-mute-change', {
+                            detail: { muted: window.__uqIsFestiveMuted ? window.__uqIsFestiveMuted() : false },
+                        }));
+                    }
+                });
+
+                window.addEventListener('beforeinstallprompt', (e) => {
+                    e.preventDefault();
+                    window.__uqDeferredInstallPrompt = e;
+                    if (typeof window.__uqSyncPwaUI === 'function') window.__uqSyncPwaUI();
+                });
+
+                window.addEventListener('appinstalled', () => {
+                    window.__uqDeferredInstallPrompt = null;
+                    if (typeof window.__uqSyncPwaUI === 'function') window.__uqSyncPwaUI();
+                    window.uniqareToast('Uniqare installed! Launch it anytime from your desktop or home screen.', 'success', 6000);
+                });
+
+                document.addEventListener('click', (e) => {
+                    if (window.__uqNotifContainer && !window.__uqNotifContainer.contains(e.target)) {
+                        if (typeof window.__uqCloseNotif === 'function') window.__uqCloseNotif();
+                    }
+                });
+
+                document.addEventListener('keydown', (e) => {
+                    if (e.key === 'Escape') {
+                        if (window.__uqIsSosOpen && window.__uqIsSosOpen() && typeof window.__uqCloseSos === 'function') {
+                            window.__uqCloseSos();
+                        }
+                        if (window.__uqIsConfirmOpen && window.__uqIsConfirmOpen() && typeof window.__uqCloseConfirm === 'function') {
+                            window.__uqCloseConfirm();
+                        }
+                        if (typeof window.__uqCloseNotif === 'function') window.__uqCloseNotif();
+                    }
+                });
+
+                function applyLoadingState(btn) {
+                    if (!btn || btn.dataset.origHtml !== undefined) return;
+                    btn.dataset.origHtml = btn.innerHTML;
+                    const isCompact = btn.offsetWidth < 90;
+                    btn.disabled = true;
+                    btn.classList.add('opacity-75', 'cursor-wait');
+                    btn.innerHTML = isCompact
+                        ? '<svg class="animate-spin h-3.5 w-3.5 mx-auto" viewBox="0 0 24 24" fill="none"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v4a4 4 0 00-4 4H4z"></path></svg>'
+                        : '<span class="inline-flex items-center justify-center gap-1.5"><svg class="animate-spin h-3.5 w-3.5" viewBox="0 0 24 24" fill="none"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v4a4 4 0 00-4 4H4z"></path></svg>Processing...</span>';
+                }
+
+                document.addEventListener('submit', (e) => {
+                    const form = e.target;
+                    if (!(form instanceof HTMLFormElement)) return;
+
+                    if (form.dataset.confirm && form.dataset.confirmed !== 'true') {
+                        e.preventDefault();
+                        if (typeof window.__uqOpenConfirm === 'function') {
+                            window.__uqOpenConfirm(form, e.submitter);
+                        }
+                        return;
+                    }
+
+                    const method = (form.getAttribute('method') || 'get').toLowerCase();
+                    if (method === 'get' || form.dataset.noLoading !== undefined) return;
+
+                    if (form.dataset.submitting === 'true') {
+                        e.preventDefault();
+                        return;
+                    }
+
+                    form.dataset.submitting = 'true';
+                    const btn = e.submitter || form.querySelector('button[type="submit"], button:not([type])');
+                    setTimeout(() => applyLoadingState(btn), 0);
+                });
+
+                window.addEventListener('pageshow', resetSubmittingForms);
+
+                document.addEventListener('turbo:before-cache', () => {
+                    resetSubmittingForms();
+                    const toastContainer = document.getElementById('uq-toast-container');
+                    if (toastContainer) toastContainer.innerHTML = '';
+                    document.querySelectorAll('script[data-uq-flash-script]').forEach((s) => s.remove());
+                });
             }
-
-            document.addEventListener('submit', (e) => {
-                const form = e.target;
-                if (!(form instanceof HTMLFormElement)) return;
-
-                if (form.dataset.confirm && form.dataset.confirmed !== 'true') {
-                    e.preventDefault();
-                    openModal(form, e.submitter);
-                    return;
-                }
-
-                const method = (form.getAttribute('method') || 'get').toLowerCase();
-                if (method === 'get' || form.dataset.noLoading !== undefined) return;
-
-                if (form.dataset.submitting === 'true') {
-                    e.preventDefault();
-                    return;
-                }
-
-                form.dataset.submitting = 'true';
-                const btn = e.submitter || form.querySelector('button[type="submit"], button:not([type])');
-                setTimeout(() => applyLoadingState(btn), 0);
-            });
-
-            window.addEventListener('pageshow', () => {
-                document.querySelectorAll('form[data-submitting="true"]').forEach((form) => {
-                    delete form.dataset.submitting;
-                    delete form.dataset.confirmed;
-                });
-                document.querySelectorAll('button[data-orig-html]').forEach((btn) => {
-                    btn.innerHTML = btn.dataset.origHtml;
-                    delete btn.dataset.origHtml;
-                    btn.disabled = false;
-                    btn.classList.remove('opacity-75', 'cursor-wait');
-                });
-            });
         })();
     </script>
+
+    <!-- Laravel Flash Toasts (stripped from Turbo snapshot cache to prevent replay on Back) -->
+    <script data-uq-flash-script>
+        (function () {
+            if (document.documentElement.hasAttribute('data-turbo-preview')) return;
+            if (typeof window.uniqareToast !== 'function') return;
+            @if (session('success'))
+                window.uniqareToast(@json(session('success')), 'success', 5000);
+            @endif
+            @if (session('status'))
+                window.uniqareToast(@json(session('status')), 'success', 5000);
+            @endif
+            @if (session('error'))
+                window.uniqareToast(@json(session('error')), 'error', 7000);
+            @endif
+            @if (session('info'))
+                window.uniqareToast(@json(session('info')), 'info', 5000);
+            @endif
+        })();
+    </script>
+
     <x-ai-assistant-widget />
+    <audio id="fo-persistent-audio" data-turbo-permanent preload="auto" loop></audio>
     @include('partials.festive_overlay')
     @stack('scripts')
 </body>

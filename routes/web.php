@@ -1,19 +1,19 @@
 <?php
 
+use App\Http\Controllers\AiAssistantController;
 use App\Http\Controllers\AppointmentController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\AvatarController;
+use App\Http\Controllers\CaregiverController;
 use App\Http\Controllers\DailyVitalController;
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\FestiveThemeController;
 use App\Http\Controllers\HealthRecordController;
 use App\Http\Controllers\PharmacyController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\RewardsController;
 use App\Models\Specialist;
 use Illuminate\Support\Facades\Route;
-use App\Http\Controllers\AiAssistantController;
-use App\Http\Controllers\FestiveThemeController;
-use App\Http\Controllers\CaregiverController;
 
 Route::get('/festive-theme/status', [FestiveThemeController::class, 'status'])
     ->name('festive-theme.status');
@@ -41,9 +41,11 @@ Route::middleware('auth')->group(function () {
 
         return view('about', compact('specialists'));
     })->name('about');
-Route::get('/assistant/history', [AiAssistantController::class, 'history'])->name('assistant.history');
+
+    Route::get('/assistant/history', [AiAssistantController::class, 'history'])->name('assistant.history');
     Route::post('/assistant/chat', [AiAssistantController::class, 'chat'])->name('assistant.chat');
     Route::post('/assistant/clear', [AiAssistantController::class, 'clear'])->name('assistant.clear');
+
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::put('/profile', [ProfileController::class, 'update'])->name('profile.update');
     Route::put('/profile/password', [ProfileController::class, 'updatePassword'])->name('profile.password');
@@ -118,7 +120,8 @@ Route::get('/assistant/history', [AiAssistantController::class, 'history'])->nam
         Route::post('/equip', [AvatarController::class, 'equip'])->name('equip');
         Route::post('/unequip', [AvatarController::class, 'unequip'])->name('unequip');
     });
-   // Caregiver & Child Monitoring
+
+    // Caregiver & Child Monitoring
     Route::prefix('caregiver')->name('caregiver.')->group(function () {
         Route::get('/', [CaregiverController::class, 'index'])->name('index');
         Route::post('/dependents', [CaregiverController::class, 'store'])->name('dependents.store');

@@ -66,6 +66,15 @@
                 // Keep safe fallback zeros if any query fails
             }
         }
+
+        // Auto-detect organizational chart image extension in public/images/org-chart.*
+        $orgChartUrl = null;
+        if (! $isAdmin) {
+            $orgChartFile = collect(glob(public_path('images/org-chart.*')) ?: [])
+                ->map(fn ($path) => basename($path))
+                ->first(fn ($name) => in_array(strtolower(pathinfo($name, PATHINFO_EXTENSION)), ['png', 'jpg', 'jpeg', 'webp', 'gif', 'svg'], true));
+            $orgChartUrl = $orgChartFile ? asset('images/' . $orgChartFile) : null;
+        }
     @endphp
 
     @if ($isAdmin)
@@ -398,7 +407,7 @@
 
     @else
         {{-- ================================================================ --}}
-        {{-- PATIENT VIEW: ABOUT UNIQARE (BRAND, CARE & HOW-TO)               --}}
+        {{-- PATIENT VIEW: ABOUT UNIQARE + ORGANIZATIONAL CHART & SECTIONS    --}}
         {{-- ================================================================ --}}
 
         <!-- Patient Hero Card -->
@@ -428,6 +437,11 @@
                     + Book a Specialist
                 </a>
 
+                <a href="#organizational-chart"
+                    class="px-4 py-2.5 rounded-2xl text-xs font-bold bg-white/15 border border-white/25 text-white hover:bg-white/25 transition">
+                    View Organizational Chart
+                </a>
+
                 <button type="button" onclick="window.openSosModal && window.openSosModal()"
                     class="px-4 py-2.5 rounded-2xl text-xs font-bold bg-rose-600 hover:bg-rose-500 text-white shadow-sm transition inline-flex items-center gap-1.5">
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
@@ -445,6 +459,18 @@
                 </button>
             </div>
         </div>
+
+        <!-- Sticky Section Jump Tabs (matches Patient About mega-menu anchors) -->
+        <nav aria-label="About page sections" class="sticky top-[68px] z-20 bg-white/95 backdrop-blur rounded-2xl border border-slate-200 shadow-sm p-2 flex flex-wrap items-center gap-1.5">
+            <a href="#about-company" class="px-3 py-1.5 rounded-xl text-xs font-semibold text-slate-600 hover:text-teal-800 hover:bg-teal-50 transition">About the Company</a>
+            <a href="#organizational-chart" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-teal-50 text-teal-800 hover:bg-teal-100 transition">Organizational Chart</a>
+            <a href="#mission-vision" class="px-3 py-1.5 rounded-xl text-xs font-semibold text-slate-600 hover:text-teal-800 hover:bg-teal-50 transition">Mission &amp; Vision</a>
+            <a href="#leadership" class="px-3 py-1.5 rounded-xl text-xs font-semibold text-slate-600 hover:text-teal-800 hover:bg-teal-50 transition">Leadership</a>
+            <a href="#our-story" class="px-3 py-1.5 rounded-xl text-xs font-semibold text-slate-600 hover:text-teal-800 hover:bg-teal-50 transition">Our Story</a>
+            <a href="#quality-standards" class="px-3 py-1.5 rounded-xl text-xs font-semibold text-slate-600 hover:text-teal-800 hover:bg-teal-50 transition">Quality &amp; Standards</a>
+            <a href="#careers" class="px-3 py-1.5 rounded-xl text-xs font-semibold text-slate-600 hover:text-teal-800 hover:bg-teal-50 transition">Careers</a>
+            <a href="#contact" class="px-3 py-1.5 rounded-xl text-xs font-semibold text-slate-600 hover:text-teal-800 hover:bg-teal-50 transition">Contact</a>
+        </nav>
 
         <!-- Patient Snapshot Strip -->
         <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
@@ -469,6 +495,15 @@
                 <p class="text-xs text-slate-500 mt-0.5">One-tap SOS &amp; Medical ID</p>
             </div>
         </div>
+
+        <!-- About the Company -->
+        <section id="about-company" class="scroll-mt-36 bg-white rounded-3xl border border-slate-200 shadow-sm p-6 sm:p-8 space-y-3">
+            <div class="w-10 h-1 rounded-full bg-teal-600"></div>
+            <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900">About the Company</h2>
+            <p class="text-sm text-slate-600 leading-relaxed max-w-3xl">
+                Uniqare Universal Care connects patients and families in Shah Alam, Malaysia with specialist bookings, daily vitals monitoring aligned to Malaysian MOH CPG guidelines, digital health records, allergy-checked e-pharmacy ordering, and instant emergency SOS support — all brought together inside one calm, easy-to-use portal.
+            </p>
+        </section>
 
         <!-- What You Can Do (5 Patient Feature Cards) -->
         <div class="bg-white rounded-3xl border border-slate-200 shadow-sm p-6 space-y-5">
@@ -521,6 +556,38 @@
             </div>
         </div>
 
+        <!-- Organizational Chart (OC Image from public/images/org-chart.*) -->
+        <section id="organizational-chart" class="scroll-mt-36 bg-white rounded-3xl border border-slate-200 shadow-sm p-6 sm:p-8 space-y-5">
+            <div class="flex flex-wrap items-end justify-between gap-3">
+                <div class="space-y-1.5">
+                    <div class="w-10 h-1 rounded-full bg-teal-600"></div>
+                    <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900">Organizational Chart</h2>
+                    <p class="text-sm text-slate-500">Click the chart to open it full size for a closer look at our team structure.</p>
+                </div>
+
+                @if ($orgChartUrl)
+                    <a href="{{ $orgChartUrl }}" target="_blank" rel="noopener noreferrer"
+                        class="px-3.5 py-2 rounded-xl text-xs font-bold bg-teal-50 text-teal-800 border border-teal-200 hover:bg-teal-100 transition whitespace-nowrap">
+                        Open Full Size &rarr;
+                    </a>
+                @endif
+            </div>
+
+            @if ($orgChartUrl)
+                <a href="{{ $orgChartUrl }}" target="_blank" rel="noopener noreferrer"
+                    class="block w-full rounded-2xl border border-slate-200 overflow-hidden bg-slate-50 hover:border-teal-300 transition">
+                    <img src="{{ $orgChartUrl }}"
+                        alt="Uniqare Management Organization Chart"
+                        loading="lazy"
+                        class="w-full h-auto object-contain block">
+                </a>
+            @else
+                <div class="rounded-2xl border border-amber-200 bg-amber-50 p-6 text-center text-xs text-amber-800">
+                    Could not find an image matching <strong>public/images/org-chart.(png/jpg/jpeg/webp)</strong>. Check the filename and extension inside <strong>public/images</strong>.
+                </div>
+            @endif
+        </section>
+
         <!-- Care Network (Live Specialists from DB) -->
         <div class="bg-white rounded-3xl border border-slate-200 shadow-sm p-6 space-y-4">
             <div class="flex flex-wrap items-center justify-between gap-2">
@@ -565,6 +632,246 @@
                 </div>
             @endif
         </div>
+
+        <!-- Mission & Vision -->
+        <section id="mission-vision" class="scroll-mt-36 grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div class="bg-white rounded-3xl border border-slate-200 shadow-sm p-6 sm:p-7 space-y-2.5">
+                <div class="w-10 h-1 rounded-full bg-teal-600"></div>
+                <h2 class="text-lg font-extrabold text-slate-900">Our Mission</h2>
+                <p class="text-sm text-slate-600 leading-relaxed">
+                    To make everyday healthcare clearer, kinder, and more accessible for every Malaysian household — uniting specialist consultations, daily vital tracking, safe e-pharmacy care, and emergency readiness into one trusted digital home.
+                </p>
+            </div>
+            <div class="bg-white rounded-3xl border border-slate-200 shadow-sm p-6 sm:p-7 space-y-2.5">
+                <div class="w-10 h-1 rounded-full bg-sky-600"></div>
+                <h2 class="text-lg font-extrabold text-slate-900">Our Vision</h2>
+                <p class="text-sm text-slate-600 leading-relaxed">
+                    To build a connected community where no patient feels alone when reading a lab report, caring for a parent, or facing an urgent moment — empowering families across Shah Alam and beyond to live healthier, calmer, and more prepared lives.
+                </p>
+            </div>
+        </section>
+
+        <!-- Leadership -->
+        <section id="leadership" class="scroll-mt-36 bg-white rounded-3xl border border-slate-200 shadow-sm p-6 sm:p-8 space-y-5">
+            <div class="space-y-1.5">
+                <div class="w-10 h-1 rounded-full bg-indigo-600"></div>
+                <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900">Leadership</h2>
+                <p class="text-sm text-slate-500">The people guiding Uniqare's care standards, daily operations, and patient experience.</p>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                <div class="rounded-2xl border border-slate-200 bg-slate-50 p-5 space-y-3">
+                    <div class="w-11 h-11 rounded-2xl bg-teal-700 text-white font-extrabold text-sm flex items-center justify-center shadow-sm">
+                        AA
+                    </div>
+                    <div class="space-y-1">
+                        <p class="text-[11px] font-bold uppercase tracking-wide text-teal-700">Director</p>
+                        <h3 class="text-sm font-extrabold text-slate-900">Aliy Aiman bin Alimun</h3>
+                        <p class="text-xs text-slate-600 leading-relaxed">
+                            Sets Uniqare's vision and strategic direction, championing accessible digital healthcare built around real patient and family needs.
+                        </p>
+                    </div>
+                </div>
+
+                <div class="rounded-2xl border border-slate-200 bg-slate-50 p-5 space-y-3">
+                    <div class="w-11 h-11 rounded-2xl bg-sky-700 text-white font-extrabold text-sm flex items-center justify-center shadow-sm">
+                        AA
+                    </div>
+                    <div class="space-y-1">
+                        <p class="text-[11px] font-bold uppercase tracking-wide text-sky-700">Clinical Head</p>
+                        <h3 class="text-sm font-extrabold text-slate-900">Azreel Asyraff</h3>
+                        <p class="text-xs text-slate-600 leading-relaxed">
+                            Leads clinical alignment with Malaysian MOH CPG benchmarks, vital monitoring protocols, and coordination across partner specialists.
+                        </p>
+                    </div>
+                </div>
+
+                <div class="rounded-2xl border border-slate-200 bg-slate-50 p-5 space-y-3">
+                    <div class="w-11 h-11 rounded-2xl bg-indigo-700 text-white font-extrabold text-sm flex items-center justify-center shadow-sm">
+                        ZA
+                    </div>
+                    <div class="space-y-1">
+                        <p class="text-[11px] font-bold uppercase tracking-wide text-indigo-700">Operations Lead</p>
+                        <h3 class="text-sm font-extrabold text-slate-900">Zakwan Akmal</h3>
+                        <p class="text-xs text-slate-600 leading-relaxed">
+                            Oversees appointment scheduling, service reliability, and day-to-day workflows so patients experience seamless care without delays.
+                        </p>
+                    </div>
+                </div>
+
+                <div class="rounded-2xl border border-slate-200 bg-slate-50 p-5 space-y-3">
+                    <div class="w-11 h-11 rounded-2xl bg-amber-600 text-white font-extrabold text-sm flex items-center justify-center shadow-sm">
+                        MI
+                    </div>
+                    <div class="space-y-1">
+                        <p class="text-[11px] font-bold uppercase tracking-wide text-amber-700">Pharmacy &amp; Digital Lead</p>
+                        <h3 class="text-sm font-extrabold text-slate-900">Muhammad Ilham</h3>
+                        <p class="text-xs text-slate-600 leading-relaxed">
+                            Drives e-pharmacy safety checks, digital health record accessibility, and patient-first platform improvements across Uniqare.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Our Story -->
+        <section id="our-story" class="scroll-mt-36 bg-white rounded-3xl border border-slate-200 shadow-sm p-6 sm:p-8 space-y-4">
+            <div class="w-10 h-1 rounded-full bg-amber-500"></div>
+            <div class="space-y-1">
+                <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900">Our Story</h2>
+                <p class="text-xs font-semibold uppercase tracking-wider text-amber-700">Born from a simple promise: nobody should navigate health alone</p>
+            </div>
+            <div class="space-y-3 text-sm text-slate-600 leading-relaxed max-w-3xl">
+                <p>
+                    Uniqare began with a moment most families quietly recognize: sitting beside someone you love at a kitchen table in Shah Alam, searching through drawers for an old lab slip, squinting at faded prescription labels, and wishing every doctor visit didn't feel like starting from zero.
+                </p>
+                <p>
+                    We realized healthcare rarely breaks down because people don't care — it breaks down in the small, exhausting gaps between appointments. A blood pressure reading scribbled on a receipt. A refill remembered a day too late. An allergy overlooked when tired and in a hurry.
+                </p>
+                <p>
+                    So four friends came together with one heartfelt goal: build a quiet, dependable companion that holds the details that matter most. Whether it is booking a specialist without a clash, keeping a child's or parent's health records safe in one pocket, or putting your blood type, allergies, and live location one tap away when seconds count — Uniqare exists so you can spend less time worrying about paperwork and more time being present for the people you love.
+                </p>
+            </div>
+            <blockquote class="border-l-4 border-teal-600 bg-teal-50/50 rounded-r-2xl px-4 py-3 text-sm italic text-slate-700 max-w-3xl">
+                &ldquo;Good care is more than medicine. It is peace of mind in your pocket, reassurance for your family, and knowing help is always close when you need it most.&rdquo;
+            </blockquote>
+        </section>
+
+        <!-- Quality & Standards -->
+        <section id="quality-standards" class="scroll-mt-36 bg-white rounded-3xl border border-slate-200 shadow-sm p-6 sm:p-8 space-y-5">
+            <div class="space-y-1.5">
+                <div class="w-10 h-1 rounded-full bg-emerald-600"></div>
+                <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900">Quality &amp; Standards</h2>
+                <p class="text-sm text-slate-500 max-w-2xl">Every tool inside Uniqare is built around local clinical benchmarks, medication safety, and respect for your privacy.</p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div class="rounded-2xl bg-slate-50 border border-slate-200 p-5 space-y-1.5">
+                    <span class="inline-flex px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-800 uppercase tracking-wide">MY CPG Aligned</span>
+                    <h3 class="text-sm font-bold text-slate-900 pt-1">Localized Clinical Benchmarks</h3>
+                    <p class="text-xs text-slate-600 leading-relaxed">
+                        Daily BMI and blood pressure tracking follows Malaysian Ministry of Health CPG thresholds (Asian BMI cutoffs of 23.0 and 27.5, with elevated BP alerts) so guidance reflects the community we serve.
+                    </p>
+                </div>
+
+                <div class="rounded-2xl bg-slate-50 border border-slate-200 p-5 space-y-1.5">
+                    <span class="inline-flex px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 text-amber-800 uppercase tracking-wide">Safety First</span>
+                    <h3 class="text-sm font-bold text-slate-900 pt-1">Allergy-Checked E-Pharmacy</h3>
+                    <p class="text-xs text-slate-600 leading-relaxed">
+                        Every cart and checkout step cross-checks items against allergies saved in your Medical ID, separates OTC from prescription medications, and surfaces timely refill reminders.
+                    </p>
+                </div>
+
+                <div class="rounded-2xl bg-slate-50 border border-slate-200 p-5 space-y-1.5">
+                    <span class="inline-flex px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-sky-100 text-sky-800 uppercase tracking-wide">Privacy By Design</span>
+                    <h3 class="text-sm font-bold text-slate-900 pt-1">On-Demand Location &amp; Controlled Records</h3>
+                    <p class="text-xs text-slate-600 leading-relaxed">
+                        Your health records stay strictly tied to your account, and GPS coordinates are never tracked in the background — a live map pin is only generated when you choose to press <strong>Get GPS Location</strong> inside SOS.
+                    </p>
+                </div>
+
+                <div class="rounded-2xl bg-slate-50 border border-slate-200 p-5 space-y-1.5">
+                    <span class="inline-flex px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-rose-100 text-rose-700 uppercase tracking-wide">Always Prepared</span>
+                    <h3 class="text-sm font-bold text-slate-900 pt-1">Emergency Readiness &amp; Reliable Scheduling</h3>
+                    <p class="text-xs text-slate-600 leading-relaxed">
+                        Specialist bookings enforce collision protection to prevent double-booking clashes, while emergency workflows connect directly to Malaysia's MERS <strong>999</strong> and instant responder Medical ID sharing.
+                    </p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Careers -->
+        <section id="careers" class="scroll-mt-36 bg-white rounded-3xl border border-slate-200 shadow-sm p-6 sm:p-8 space-y-5">
+            <div class="flex flex-wrap items-end justify-between gap-3">
+                <div class="space-y-1.5">
+                    <div class="w-10 h-1 rounded-full bg-purple-600"></div>
+                    <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900">Careers</h2>
+                    <p class="text-sm text-slate-500 max-w-2xl">We're always glad to meet empathetic people who care deeply about patients, thoughtful design, and practical healthcare.</p>
+                </div>
+                <a href="mailto:AliyAimanMegabintang@gmail.com?subject=Uniqare%20Careers%20Application"
+                    class="px-4 py-2 rounded-xl text-xs font-bold bg-purple-700 hover:bg-purple-800 text-white shadow-sm transition whitespace-nowrap">
+                    Send Your Resume &rarr;
+                </a>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div class="rounded-2xl border border-slate-200 bg-slate-50 p-5 flex flex-col justify-between gap-3">
+                    <div class="space-y-1.5">
+                        <span class="inline-flex px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-teal-100 text-teal-800">Full-Time &bull; Shah Alam</span>
+                        <h3 class="text-sm font-bold text-slate-900">Clinical Support &amp; Nursing Associate</h3>
+                        <p class="text-xs text-slate-600 leading-relaxed">Help coordinate patient triage follow-ups, assist specialist clinics, and guide patients who need extra support with their care plans.</p>
+                    </div>
+                    <a href="mailto:AliyAimanMegabintang@gmail.com?subject=Application:%20Clinical%20Support%20%26%20Nursing%20Associate" class="text-xs font-semibold text-purple-700 hover:underline">
+                        Apply via Email &rarr;
+                    </a>
+                </div>
+
+                <div class="rounded-2xl border border-slate-200 bg-slate-50 p-5 flex flex-col justify-between gap-3">
+                    <div class="space-y-1.5">
+                        <span class="inline-flex px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 text-amber-800">Internship &bull; Hybrid</span>
+                        <h3 class="text-sm font-bold text-slate-900">Pharmacy Operations Intern</h3>
+                        <p class="text-xs text-slate-600 leading-relaxed">Support inventory accuracy, prescription verification workflows, and clear patient medication guidance inside our E-Pharmacy team.</p>
+                    </div>
+                    <a href="mailto:AliyAimanMegabintang@gmail.com?subject=Application:%20Pharmacy%20Operations%20Intern" class="text-xs font-semibold text-purple-700 hover:underline">
+                        Apply via Email &rarr;
+                    </a>
+                </div>
+
+                <div class="rounded-2xl border border-slate-200 bg-slate-50 p-5 flex flex-col justify-between gap-3">
+                    <div class="space-y-1.5">
+                        <span class="inline-flex px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-sky-100 text-sky-800">Full-Time / Intern &bull; Hybrid</span>
+                        <h3 class="text-sm font-bold text-slate-900">Digital Health Software Developer</h3>
+                        <p class="text-xs text-slate-600 leading-relaxed">Build fast, accessible, human-friendly features with Laravel, Tailwind CSS, and modern web standards for patients and clinics.</p>
+                    </div>
+                    <a href="mailto:AliyAimanMegabintang@gmail.com?subject=Application:%20Digital%20Health%20Software%20Developer" class="text-xs font-semibold text-purple-700 hover:underline">
+                        Apply via Email &rarr;
+                    </a>
+                </div>
+
+                <div class="rounded-2xl border border-slate-200 bg-slate-50 p-5 flex flex-col justify-between gap-3">
+                    <div class="space-y-1.5">
+                        <span class="inline-flex px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-indigo-100 text-indigo-800">Part-Time / Full-Time</span>
+                        <h3 class="text-sm font-bold text-slate-900">Patient Care &amp; Community Coordinator</h3>
+                        <p class="text-xs text-slate-600 leading-relaxed">Be a warm, reassuring voice for families using Uniqare — answering inquiries, gathering feedback, and organizing local wellness outreach.</p>
+                    </div>
+                    <a href="mailto:AliyAimanMegabintang@gmail.com?subject=Application:%20Patient%20Care%20%26%20Community%20Coordinator" class="text-xs font-semibold text-purple-700 hover:underline">
+                        Apply via Email &rarr;
+                    </a>
+                </div>
+            </div>
+
+            <p class="text-xs text-slate-500">
+                Don't see your exact role? Write to us at
+                <a href="mailto:AliyAimanMegabintang@gmail.com" class="font-semibold text-teal-700 hover:underline break-all">AliyAimanMegabintang@gmail.com</a>
+                and tell us how you'd like to help make care kinder.
+            </p>
+        </section>
+
+        <!-- Contact -->
+        <section id="contact" class="scroll-mt-36 bg-white rounded-3xl border border-slate-200 shadow-sm p-6 sm:p-8 space-y-4">
+            <div class="space-y-1">
+                <div class="w-10 h-1 rounded-full bg-rose-600"></div>
+                <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900">Contact</h2>
+                <p class="text-sm text-slate-500">Reach out for general questions, partnership inquiries, feedback, or support.</p>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4 text-sm text-slate-600 pt-1">
+                <div class="rounded-2xl bg-slate-50 border border-slate-200 p-4">
+                    <p class="text-xs font-bold uppercase tracking-wide text-slate-500">Location</p>
+                    <p class="font-semibold text-slate-900 mt-1">Shah Alam, Selangor, Malaysia</p>
+                </div>
+                <div class="rounded-2xl bg-slate-50 border border-slate-200 p-4">
+                    <p class="text-xs font-bold uppercase tracking-wide text-slate-500">Email</p>
+                    <a href="mailto:AliyAimanMegabintang@gmail.com"
+                        class="block font-semibold text-teal-700 hover:underline mt-1 break-all">
+                        AliyAimanMegabintang@gmail.com
+                    </a>
+                </div>
+                <div class="rounded-2xl bg-rose-50/70 border border-rose-200 p-4">
+                    <p class="text-xs font-bold uppercase tracking-wide text-rose-700">Emergency</p>
+                    <p class="font-semibold text-rose-700 mt-1">Dial MERS 999 or open SOS</p>
+                </div>
+            </div>
+        </section>
 
         <!-- Bottom 2-Column: Install App (PWA) & Privacy / Safety -->
         <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
